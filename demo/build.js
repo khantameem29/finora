@@ -5,40 +5,20 @@
 //   node demo/build.js [outputDir]      (default: demo-dist/<app>)
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const esbuild = require('esbuild');
 
 const ROOT = path.resolve(__dirname, '..');
 const pkg = require(path.join(ROOT, 'package.json'));
 const APP = pkg.name; // "collabxx" or "finora"
 const BASE = `/${APP}`;
-const { login, password } = pkg.demo;
+const { login, password, name, color } = pkg.demo;
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'demo-dist', APP));
 const shim = (f) => path.join(__dirname, 'shims', f);
 
 (async () => {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
-
-  // 1. service worker = server code + browser shims
-  await esbuild.build({
-    entryPoints: [path.join(__dirname, 'sw.js')],
-    outfile: path.join(OUT, 'sw.js'),
-    bundle: true,
-    platform: 'browser',
-    format: 'iife',
-    target: 'es2020',
-    minify: false, // keep function arity intact: the router tells error handlers apart by it
-    legalComments: 'none',
-    alias: { fs: shim('fs.js'), path: shim('path.js'), crypto: shim('crypto.js'), express: shim('express.js'), multer: shim('multer.js') },
-    inject: [shim('process.js')],
-    plugins: [{
-      name: 'browser-security',
-      setup(b) {
-        b.onResolve({ filter: /^\.\/security$/ }, (a) => (a.importer.includes(`${path.sep}server${path.sep}`) ? { path: shim('security.js') } : undefined));
-      },
-    }],
-    logLevel: 'warning',
-  });
 
   // 2. the original front end
   const pub = path.join(ROOT, 'public');
@@ -48,7 +28,15 @@ const shim = (f) => path.join(__dirname, 'shims', f);
   if (!entry) throw new Error('entry script not found in public/index.html');
   html = html
     .replace(entry[0], '')
-    .replace(/<link rel="icon"[^>]*>\s*/, '')
+    .replace(/<link rel="icon"[^>]*>\s*/, `<link rel="icon" type="image/png" href="${BASE}/icon.png" />
+    <link rel="apple-touch-icon" href="${BASE}/icon.png" />
+    <link rel="manifest" href="${BASE}/manifest.webmanifest" />
+    <meta name="theme-color" content="${color}" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="${name}" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    `)
     .replace(/href="\/assets\//g, `href="${BASE}/assets/`)
     .replace('</head>', `  <style>
       #demo-status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 15px system-ui,sans-serif;color:#94a3b8;background:#0b1120}
@@ -66,8 +54,47 @@ ${fs.existsSync(path.join(__dirname, 'demo-io.js')) ? `    <script src="${BASE}/
   fs.writeFileSync(path.join(OUT, 'boot.js'), fill(fs.readFileSync(path.join(__dirname, 'boot.js'), 'utf8')));
   if (fs.existsSync(path.join(__dirname, 'demo-io.js'))) fs.copyFileSync(path.join(__dirname, 'demo-io.js'), path.join(OUT, 'demo-io.js'));
 
+  // home-screen app: icon + web app manifest (Add to Home Screen on iPhone/Android)
+  fs.copyFileSync(path.join(__dirname, 'icon.png'), path.join(OUT, 'icon.png'));
+  fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
+    name, short_name: name, start_url: `${BASE}/`, scope: `${BASE}/`, display: 'standalone',
+    background_color: color, theme_color: color,
+    icons: [{ src: `${BASE}/icon.png`, sizes: '192x192', type: 'image/png', purpose: 'any' }],
+  }, null, 2));
+
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const files = walk(OUT).map((f) => path.relative(OUT, f).split(path.sep).join('/')).sort();
+  const hash = crypto.createHash('sha256');
+  for (const f of files) hash.update(f).update(fs.readFileSync(path.join(OUT, f)));
+  for (const f of ['sw.js', 'offline.js']) hash.update(fs.readFileSync(path.join(__dirname, f)));
+  const version = hash.digest('hex').slice(0, 12);
+
+  // 4. service worker = server code + browser shims + list of files to keep offline
+  await esbuild.build({
+    entryPoints: [path.join(__dirname, 'sw.js')],
+    outfile: path.join(OUT, 'sw.js'),
+    bundle: true,
+    platform: 'browser',
+    format: 'iife',
+    target: 'es2020',
+    minify: false, // keep function arity intact: the router tells error handlers apart by it
+    legalComments: 'none',
+    alias: { fs: shim('fs.js'), path: shim('path.js'), crypto: shim('crypto.js'), express: shim('express.js'), multer: shim('multer.js') },
+    inject: [shim('process.js')],
+    plugins: [{
+      name: 'browser-security',
+      setup(b) {
+        b.onResolve({ filter: /^\.\/security$/ }, (a) => (a.importer.includes(`${path.sep}server${path.sep}`) ? { path: shim('security.js') } : undefined));
+      },
+    }],
+    define: { __PRECACHE__: JSON.stringify(files), __VERSION__: JSON.stringify(version) },
+    logLevel: 'warning',
+  });
+
+
   const size = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
-  console.log(`Demo built in ${OUT}\n  sw.js ${size('sw.js')} · index.html · boot.js · assets/${entry[1]}`);
+  console.log(`Demo built in ${OUT}
+  sw.js ${size("sw.js")} · ${files.length} files kept for offline use · version ${version}`);
 })().catch((e) => {
   console.error(e.message);
   process.exit(1);

@@ -23,6 +23,8 @@
   },
   "demo": {
     "login": "tameem@finora.dev",
-    "password": "demo123"
+    "password": "demo123",
+    "name": "Finora",
+    "color": "#0A0A12"
   }
 }

@@ -7,10 +7,12 @@ const { loadSecret } = require('./shims/security');
 const createApi = require('../server/api');
 const { runRecurring } = require('../server/api');
 const seed = require('../server/seed');
+const offline = require('./offline');
 
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, ''); // e.g. "/finora"
 const COLLECTIONS = ['users', 'categories', 'transactions', 'budgets', 'goals', 'recurring', 'net_worth'];
 let app = null;
+const { fromCache, page } = offline(BASE);
 
 async function boot() {
   await fs.__load('finora-demo');
@@ -56,27 +58,14 @@ async function handleApi(request, url) {
   return response;
 }
 
-async function serveShell(request) {
-  const url = `${BASE}/index.html`;
-  const cache = await caches.open('finora-shell');
-  try {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (res.ok) cache.put(url, res.clone());
-    return res;
-  } catch {
-    return (await cache.match(url)) || fetch(request);
-  }
-}
-
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE + '/')) return;
   const p = url.pathname;
   if (p.startsWith(BASE + '/api/')) return e.respondWith(handleApi(e.request, url));
-  if (e.request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(p)) return e.respondWith(serveShell(e.request));
+  if (e.request.method !== 'GET' || p === BASE + '/sw.js') return;
+  if (e.request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(p)) return e.respondWith(page());
+  e.respondWith(fromCache(e.request));
 });
 
 self.addEventListener('message', (e) => {
