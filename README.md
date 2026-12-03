@@ -150,7 +150,7 @@ The hosted demo is static files on GitHub Pages, but it runs **this repo's real 
 
 1. `demo/build.js` bundles `server/api.js`, `server/seed.js` and the rest of `server/` into a **service worker** with esbuild. Small stand-ins replace the Node-only parts: an Express-style router, an `fs` kept in memory and saved to IndexedDB, and a pure-JS SHA-256 for password hashing and JWTs.
 2. The service worker intercepts the front end's `/finora/api/*` requests and answers them locally, so the React app can't tell it isn't talking to a server.
-3. Each visitor gets their own demo data in their browser, and it survives reloads. The **reset data** link in the demo badge restores the original demo data.
+3. Each visitor gets their own demo data in their browser, and it survives reloads. After one visit the demo also **works offline**, and it can be added to a phone's home screen like an app (iPhone: Safari → Share → *Add to Home Screen*). The **reset data** link in the demo badge restores the original demo data.
 
 Rebuild it with `npm run build:demo`. Output goes to `demo-dist/finora/`; copy that folder to any static host.
 

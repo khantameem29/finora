@@ -66,7 +66,8 @@ ${fs.existsSync(path.join(__dirname, 'demo-io.js')) ? `    <script src="${BASE}/
   const files = walk(OUT).map((f) => path.relative(OUT, f).split(path.sep).join('/')).sort();
   const hash = crypto.createHash('sha256');
   for (const f of files) hash.update(f).update(fs.readFileSync(path.join(OUT, f)));
-  for (const f of ['sw.js', 'offline.js']) hash.update(fs.readFileSync(path.join(__dirname, f)));
+  // the service worker's own code too (server/ and demo/), so every change gets a fresh cache
+  for (const dir of [path.join(ROOT, 'server'), __dirname]) for (const f of walk(dir).sort()) hash.update(fs.readFileSync(f));
   const version = hash.digest('hex').slice(0, 12);
 
   // 4. service worker = server code + browser shims + list of files to keep offline
