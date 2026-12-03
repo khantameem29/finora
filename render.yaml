@@ -1,0 +1,19 @@
+# One-click free hosting on Render (render.com → New → Blueprint → pick this repo).
+# The server is pre-bundled, so there is nothing to install or build.
+# Free instances sleep after 15 idle minutes and reload the demo data when they wake.
+services:
+  - type: web
+    name: finora
+    runtime: node
+    plan: free
+    buildCommand: echo "Using the prebuilt bundle in dist/"
+    startCommand: node dist/server.cjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NO_OPEN
+        value: "1"
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
