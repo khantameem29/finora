@@ -1,0 +1,87 @@
+/* Light ("day") theme for the Finora app pages.
+   The landing page uses theme tokens and already switched correctly, but the
+   signed-in pages (sidebar, header, dashboard, login…) hard-code dark slate
+   colors, so they stayed dark in day mode. Everything below applies only when
+   <html> does NOT have the "dark" class. */
+
+/* ---- page and surfaces ---- */
+html:not(.dark) .bg-slate-950 { background-color: hsl(var(--background)); }
+html:not(.dark) .bg-slate-950\/90 { background-color: hsl(var(--background) / .9); }
+html:not(.dark) .bg-slate-900 { background-color: #ffffff; }
+html:not(.dark) .bg-slate-900\/80 { background-color: rgba(255, 255, 255, .9); }
+html:not(.dark) .bg-slate-900\/60 { background-color: rgba(255, 255, 255, .8); }
+html:not(.dark) .bg-slate-900\/50 { background-color: rgba(255, 255, 255, .75); }
+html:not(.dark) .bg-slate-900\/40 { background-color: rgba(255, 255, 255, .7); }
+html:not(.dark) .from-slate-900 { --tw-gradient-from: #ffffff var(--tw-gradient-from-position); --tw-gradient-to: rgba(255, 255, 255, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html:not(.dark) .to-slate-900\/80 { --tw-gradient-to: rgba(248, 247, 255, .9) var(--tw-gradient-to-position); }
+html:not(.dark) .bg-slate-800 { background-color: #f1f5f9; }
+html:not(.dark) .bg-slate-800\/60 { background-color: rgba(241, 245, 249, .9); }
+html:not(.dark) .bg-slate-800\/50 { background-color: rgba(241, 245, 249, .85); }
+html:not(.dark) .bg-slate-800\/30 { background-color: rgba(241, 245, 249, .7); }
+html:not(.dark) .bg-slate-700 { background-color: #e2e8f0; }
+html:not(.dark) .hover\:bg-slate-800:hover { background-color: #f1f5f9; }
+html:not(.dark) .hover\:bg-slate-800\/50:hover { background-color: rgba(241, 245, 249, .85); }
+html:not(.dark) .hover\:bg-slate-800\/30:hover { background-color: rgba(241, 245, 249, .7); }
+html:not(.dark) .hover\:bg-slate-700:hover { background-color: #e2e8f0; }
+
+/* translucent white overlays meant for a dark page become faint dark overlays */
+html:not(.dark) .bg-white\/2,
+html:not(.dark) .bg-white\/3 { background-color: rgba(15, 23, 42, .03); }
+html:not(.dark) .bg-white\/5 { background-color: rgba(15, 23, 42, .04); }
+html:not(.dark) .bg-white\/10 { background-color: rgba(15, 23, 42, .06); }
+html:not(.dark) .hover\:bg-white\/5:hover { background-color: rgba(15, 23, 42, .05); }
+html:not(.dark) .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, .08); }
+
+/* ---- borders ---- */
+html:not(.dark) .border-slate-800 { border-color: #e2e8f0; }
+html:not(.dark) .border-slate-800\/60,
+html:not(.dark) .border-slate-800\/50 { border-color: rgba(226, 232, 240, .9); }
+html:not(.dark) .border-slate-700 { border-color: #cbd5e1; }
+html:not(.dark) .hover\:border-slate-600:hover,
+html:not(.dark) .hover\:border-slate-500:hover { border-color: #94a3b8; }
+html:not(.dark) .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
+html:not(.dark) .border-white\/5 { border-color: rgba(15, 23, 42, .08); }
+html:not(.dark) .border-white\/10,
+html:not(.dark) .hover\:border-white\/10:hover { border-color: rgba(15, 23, 42, .12); }
+
+/* ---- text: slate grays flip, light tints get darker so they read on white ---- */
+html:not(.dark) .text-white { color: #0f172a; }
+html:not(.dark) .text-slate-200 { color: #1e293b; }
+html:not(.dark) .text-slate-300 { color: #334155; }
+html:not(.dark) .text-slate-400 { color: #475569; }
+html:not(.dark) .text-slate-500 { color: #64748b; }
+html:not(.dark) .text-slate-600 { color: #94a3b8; }
+html:not(.dark) .text-slate-700 { color: #cbd5e1; }
+html:not(.dark) .hover\:text-white:hover,
+html:not(.dark) .hover\:text-slate-200:hover,
+html:not(.dark) .hover\:text-slate-300:hover { color: #0f172a; }
+html:not(.dark) .placeholder\:text-slate-500::placeholder,
+html:not(.dark) .placeholder\:text-slate-600::placeholder { color: #94a3b8; }
+
+html:not(.dark) .text-violet-300, html:not(.dark) .hover\:text-violet-300:hover { color: #6d28d9; }
+html:not(.dark) .text-violet-400, html:not(.dark) .hover\:text-violet-400:hover { color: #7c3aed; }
+html:not(.dark) .text-emerald-300 { color: #047857; }
+html:not(.dark) .text-emerald-400 { color: #059669; }
+html:not(.dark) .text-teal-400 { color: #0d9488; }
+html:not(.dark) .text-red-300 { color: #b91c1c; }
+html:not(.dark) .text-red-400, html:not(.dark) .hover\:text-red-400:hover { color: #dc2626; }
+html:not(.dark) .text-amber-300 { color: #b45309; }
+html:not(.dark) .text-amber-400 { color: #d97706; }
+html:not(.dark) .text-orange-400 { color: #ea580c; }
+html:not(.dark) .text-pink-400 { color: #db2777; }
+
+/* white text stays white on solid colored backgrounds (buttons, avatars, gradient cards) */
+html:not(.dark) :is(.grad-primary, .from-violet-400, .from-violet-500, .from-violet-600, .bg-violet-400, .bg-violet-500, .bg-violet-600,
+  .bg-emerald-400, .bg-emerald-500, .bg-red-500, .bg-cyan-500, .bg-amber-500, .bg-black\/60, .bg-black\/70) .text-white,
+html:not(.dark) :is(.grad-primary, .from-violet-400, .from-violet-500, .from-violet-600, .bg-violet-400, .bg-violet-500, .bg-violet-600,
+  .bg-emerald-400, .bg-emerald-500, .bg-red-500, .bg-cyan-500, .bg-amber-500).text-white { color: #ffffff; }
+
+/* ---- charts: grid lines, ring tracks and tooltips are set inline for a dark page ---- */
+html:not(.dark) [stroke="#1e293b"] { stroke: #e2e8f0; }
+html:not(.dark) .recharts-default-tooltip {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+}
+html:not(.dark) .recharts-tooltip-label { color: #0f172a !important; }
+html:not(.dark) svg :is(text, tspan)[fill="white"] { fill: #0f172a; }
