@@ -42,6 +42,11 @@ const shim = (f) => path.join(__dirname, 'shims', f);
       #demo-status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 15px system-ui,sans-serif;color:#94a3b8;background:#0b1120}
       #demo-badge{position:fixed;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2147483647;max-width:calc(100vw - 24px);padding:7px 12px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font:12px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
       #demo-badge b{color:#fff}#demo-badge code{color:#93c5fd;font:12px ui-monospace,monospace}#demo-badge a{color:#93c5fd;text-decoration:none}#demo-badge a:hover{text-decoration:underline}
+      #ios-hint{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483646;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:16px;background:rgba(15,23,42,.97);border:1px solid rgba(96,165,250,.35);color:#cbd5e1;font:13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:ioshint .35s ease-out}
+      #ios-hint img{flex:none;border-radius:11px}#ios-hint div{flex:1;min-width:0}#ios-hint div>b{display:block;color:#fff;font-size:14px;margin-bottom:2px}#ios-hint span b{color:#fff}
+      #ios-hint button{flex:none;align-self:flex-start;width:28px;height:28px;border:0;border-radius:50%;background:rgba(148,163,184,.15);color:#cbd5e1;font-size:13px;cursor:pointer}
+      @media (max-width:640px){#demo-badge{white-space:normal;width:calc(100vw - 24px);text-align:center;border-radius:14px;font-size:11px;padding:6px 10px}#demo-badge code{font-size:11px}}
+      @keyframes ioshint{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
     </style>
   </head>`)
     .replace('</body>', `  <div id="demo-status">Loading…</div>
@@ -50,7 +55,7 @@ ${fs.existsSync(path.join(__dirname, 'demo-io.js')) ? `    <script src="${BASE}/
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
 
   // 3. start-up script (and the socket stand-in, if this app uses real time)
-  const fill = (s) => s.replace(/\{\{BASE\}\}/g, BASE).replace(/\{\{APP\}\}/g, APP).replace(/\{\{ENTRY\}\}/g, entry[1]).replace(/\{\{LOGIN\}\}/g, login).replace(/\{\{PASSWORD\}\}/g, password);
+  const fill = (s) => s.replace(/\{\{BASE\}\}/g, BASE).replace(/\{\{APP\}\}/g, APP).replace(/\{\{ENTRY\}\}/g, entry[1]).replace(/\{\{LOGIN\}\}/g, login).replace(/\{\{PASSWORD\}\}/g, password).replace(/\{\{NAME\}\}/g, name);
   fs.writeFileSync(path.join(OUT, 'boot.js'), fill(fs.readFileSync(path.join(__dirname, 'boot.js'), 'utf8')));
   if (fs.existsSync(path.join(__dirname, 'demo-io.js'))) fs.copyFileSync(path.join(__dirname, 'demo-io.js'), path.join(OUT, 'demo-io.js'));
 
